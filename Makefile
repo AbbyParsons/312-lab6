@@ -70,7 +70,12 @@ help:
 	@echo "  make help     - Show this help message"
 
 # Phony targets (not real files)
-.PHONY: all clean rebuild help
+.PHONY: all clean rebuild help run
+
+run: $(EXECUTABLE)
+	./$(OUT_DIR)/$(EXECUTABLE)
+
+
 
 # Dependencies (which .cpp files include which .h files)
 # These ensure files are recompiled when headers change
