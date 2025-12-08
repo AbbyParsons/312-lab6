@@ -19,34 +19,36 @@
  * - Memory management patterns
  */
 
-int main()
+int main2()
 {
-    Character hero("Hero", 100, 10, 5);
-    hero.displayStats();
-    hero.takeDamage(20);
-    hero.heal(10);
+    Game game;
+    // Can't test much yet, but should compile
     return 0;
 }
+
 //     // Seed random number generator for combat calculations
 //     // This ensures different random numbers each time the game runs
-//     srand(static_cast<unsigned int>(time(0)));
 
-//     try
-//     {
-//         // Create game object
-//         Game game;
+int main()
+{
+    srand(static_cast<unsigned int>(time(0)));
 
-//         // Run main game loop
-//         // This doesn't return until game is over
-//         game.run();
-//     }
-//     catch (const std::exception &e)
-//     {
-//         // Catch any exceptions and print error message
-//         std::cerr << "Fatal error: " << e.what() << std::endl;
-//         return 1;
-//     }
+    try
+    {
+        // Create game object
+        Game game;
 
-//     // Normal exit
-//     return 0;
-// }
+        // Run main game loop
+        // This doesn't return until game is over
+        game.run();
+    }
+    catch (const std::exception &e)
+    {
+        // Catch any exceptions and print error message
+        std::cerr << "Fatal error: " << e.what() << std::endl;
+        return 1;
+    }
+
+    // Normal exit
+    return 0;
+}

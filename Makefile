@@ -13,9 +13,11 @@ CXXFLAGS = -std=c++98 -Wall -g
 SRC_DIR = src
 INC_DIR = include
 OUT_DIR = bin
+OBJ_DIR = obj
 
 # Executable name
 EXECUTABLE = rpg_game
+TEST_EXECUTABLE = test_inventory
 
 # Source files (all .cpp files)
 SOURCES = $(SRC_DIR)/main.cpp \
@@ -26,8 +28,8 @@ SOURCES = $(SRC_DIR)/main.cpp \
           $(SRC_DIR)/Room.cpp \
           $(SRC_DIR)/Game.cpp
 
-# Object files (automatically generated from source files)
-OBJECTS = $(SOURCES:.cpp=.o)
+# Object files (in obj folder)
+OBJECTS = $(addprefix $(OBJ_DIR)/,$(notdir $(SOURCES:.cpp=.o)))
 
 # Header files (for dependency tracking)
 HEADERS = $(INC_DIR)/Character.h \
@@ -40,22 +42,34 @@ HEADERS = $(INC_DIR)/Character.h \
 # Default target - builds the executable
 all: $(EXECUTABLE)
 
+# Build test executable
+test: $(TEST_EXECUTABLE)
+
 # Link object files into executable
 $(EXECUTABLE): $(OBJECTS)
+	@mkdir -p $(OUT_DIR)
 	@echo "Linking..."
 	$(CXX) -o $(OUT_DIR)/$@ $^
 	@echo "Build complete! Run with: ./$(OUT_DIR)/$(EXECUTABLE)"
 
-# Compile .cpp files into .o object files
+# Build test executable
+$(TEST_EXECUTABLE): $(OBJ_DIR)/test_inventory.o $(OBJ_DIR)/Item.o $(OBJ_DIR)/Character.o
+	@mkdir -p $(OUT_DIR)
+	@echo "Compiling test executable..."
+	$(CXX) $(CXXFLAGS) -I$(INC_DIR) -o $(OUT_DIR)/$@ $^
+	@echo "Test build complete! Run with: ./$(OUT_DIR)/$(TEST_EXECUTABLE)"
+
+# Compile .cpp files into .o object files in obj folder
 # Pattern rule: %.o matches any .o file, %.cpp matches corresponding .cpp file
-%.o: %.cpp $(HEADERS)
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp $(HEADERS)
+	@mkdir -p $(OBJ_DIR)
 	@echo "Compiling $<..."
 	$(CXX) $(CXXFLAGS) -I$(INC_DIR) -c $< -o $@
 
 # Clean up compiled files
 clean:
 	@echo "Cleaning build files..."
-	rm -f $(OBJECTS) $(OUT_DIR)/$(EXECUTABLE)
+	rm -rf $(OBJ_DIR) $(OUT_DIR) $(SRC_DIR)/*.o
 	@echo "Clean complete!"
 
 # Rebuild from scratch
@@ -70,26 +84,14 @@ help:
 	@echo "  make help     - Show this help message"
 
 # Phony targets (not real files)
-.PHONY: all clean rebuild help run
+.PHONY: all clean rebuild help run test
 
 run: $(EXECUTABLE)
 	./$(OUT_DIR)/$(EXECUTABLE)
 
 
 
+
+
 # Dependencies (which .cpp files include which .h files)
-# These ensure files are recompiled when headers change
-
-main.o: main.cpp Game.h
-
-Character.o: Character.cpp Character.h
-
-Player.o: Player.cpp Player.h Character.h Item.h
-
-Monster.o: Monster.cpp Monster.h Character.h Item.h
-
-Item.o: Item.cpp Item.h
-
-Room.o: Room.cpp Room.h Monster.h Item.h Character.h
-
-Game.o: Game.cpp Game.h Player.h Room.h Monster.h Item.h Character.h
+# These are handled by the pattern rule above
