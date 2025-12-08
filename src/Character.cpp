@@ -22,7 +22,7 @@ Character::Character(const std::string &name, int hp, int attack, int defense)
 //
 Character::~Character()
 {
-    std::cout << "Character \"" << name << "\" destroyed." << std::endl;
+    // std::cout << "Character \"" << name << "\" destroyed." << std::endl;
 }
 
 // TODO: Implement calculateDamage
@@ -77,14 +77,23 @@ void Character::takeDamage(int damage)
 void Character::heal(int amount)
 {
     // TODO: Add amount to current_hp
-    current_hp += amount;
-    // TODO: Cap at max_hp
-    if (current_hp > max_hp)
+    if (current_hp == max_hp)
     {
-        current_hp = max_hp;
+        std::cout << name << " feels the same? (" << current_hp << "/" << max_hp << "HP)" << std::endl;
     }
-    // TODO: Print healing message
-    std::cout << name << " heals " << amount << " HP! (" << amount << "/" << max_hp << "HP)" << std::endl;
+    else
+    {
+        current_hp += amount;
+        int excess = 0;
+        // TODO: Cap at max_hp
+        if (current_hp > max_hp)
+        {
+            excess = current_hp - max_hp;
+            current_hp = max_hp;
+        }
+        // TODO: Print healing message
+        std::cout << name << " heals " << (amount - excess) << " HP! (" << (current_hp) << "/" << max_hp << "HP)" << std::endl;
+    }
 }
 
 // TODO: Implement displayStats
@@ -96,7 +105,7 @@ void Character::heal(int amount)
 void Character::displayStats() const
 {
     // TODO: Print character stats
-    std::cout << name << "[HP: " << current_hp << "/" << max_hp << "]" << std::endl;
+    std::cout << name << " [HP: " << current_hp << "/" << max_hp << "]" << std::endl;
 }
 
 // TODO: Implement displayStatus
@@ -108,5 +117,5 @@ void Character::displayStats() const
 void Character::displayStatus() const
 {
     // TODO: Print brief status
-    std::cout << name << "[HP: " << current_hp << "/" << max_hp << "]" << std::endl;
+    std::cout << name << " [HP: " << current_hp << "/" << max_hp << "]";
 }

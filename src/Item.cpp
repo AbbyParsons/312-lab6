@@ -21,7 +21,7 @@ Item::Item(const std::string &name, const std::string &description,
 //
 Item::~Item()
 {
-    std::cout << "Item \"" << name << "\" destroyed." << std::endl;
+    // std::cout << "Item \"" << name << "\" destroyed." << std::endl;
 }
 
 // TODO: Implement displayInfo (base version)
@@ -114,7 +114,7 @@ void Armor::displayInfo() const
     // TODO: Display armor-specific information
     std::cout << "[ARMOR] " << getName() << std::endl;
     std::cout << "  " << getDescription() << std::endl;
-    std::cout << "  Damage Bonus: +" << getDefenseBonus() << std::endl;
+    std::cout << "  Defense Bonus: +" << getDefenseBonus() << std::endl;
 }
 
 // ============================================================================
@@ -146,7 +146,7 @@ Consumable::Consumable(const std::string &name, const std::string &description,
 void Consumable::displayInfo() const
 {
     // TODO: Display consumable-specific information
-    std::cout << "[COMSUMABLE] " << getName() << std::endl;
+    std::cout << "[CONSUMABLE] " << getName() << std::endl;
     std::cout << "  " << getDescription() << std::endl;
     std::cout << "  Restores: " << healing_amount << " HP" << std::endl;
 }
@@ -168,6 +168,6 @@ void Consumable::use()
     }
     else
     {
-        std::cout << getName() << " has already be used!" << std::endl;
+        std::cout << getName() << " has already be used." << std::endl;
     }
 }

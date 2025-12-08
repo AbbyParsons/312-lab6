@@ -39,7 +39,7 @@ Player::~Player()
 //
 void Player::displayStats() const
 {
-    std::cout << "===== Player Stats ===== <3" << std::endl;
+    std::cout << "=========== Player Stats =============" << std::endl;
     std::cout << "Name: " << getName() << std::endl;
     std::cout << "Level: " << getLevel() << std::endl;
     std::cout << "HP: " << getCurrentHP() << " / " << getMaxHP() << std::endl;
@@ -59,7 +59,7 @@ void Player::displayStats() const
     std::cout << std::endl;
     std::cout << "Gold: " << getGold() << std::endl;
     std::cout << "Experience: " << getExperience() << " / " << (getLevel() * 100) << std::endl;
-    std::cout << "======================" << std::endl;
+    std::cout << "========================================" << std::endl;
 }
 
 // TODO: Override calculateDamage to include weapon bonus

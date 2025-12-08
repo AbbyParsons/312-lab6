@@ -138,7 +138,7 @@ Skeleton::Skeleton()
     : Monster("Skeleton", 40, 8, 4, 20, 10)
 {
     // TODO: Add loot items
-    addLoot(new Weapon("Old Sword", "This must have been used by the skeleton while alive", 4));
+    addLoot(new Weapon("Old Sword", "This must have been used by the skeleton while alive", 10));
 }
 
 // TODO: Override getAttackMessage for Skeleton
@@ -149,7 +149,7 @@ Skeleton::Skeleton()
 std::string Skeleton::getAttackMessage() const
 {
     // TODO: Return skeleton attack message
-    return "The skeleton rattles its bones and slashes with a sword!"; // REPLACE THIS
+    return "The skeleton rattles its bones and slashes with a sword!";
 }
 
 // ============================================================================

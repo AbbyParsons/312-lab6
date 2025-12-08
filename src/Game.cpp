@@ -57,10 +57,10 @@ void Game::initializeWorld()
     // TODO: Create rooms
     // Room* entrance = new Room("Dungeon Entrance", "A dark stone corridor...");
     Room *entrance = new Room("Dungeon Entrance", "A dark stone corridor...");
-    Room *hallway = new Room("Hallway", "A long hallway.");
-    Room *armory = new Room("Armory", "Weapons everywhere.");
-    Room *treasury = new Room("Treasury", "Tresure! We should steal this...");
-    Room *throne_room = new Room("Throne Room", "Who must be soverign over this dungeon?");
+    Room *hallway = new Room("Hallway", "A creepy hallway with several doors.");
+    Room *armory = new Room("Armory", "Weapons and armour everywhere! However, they seem decorative.");
+    Room *treasury = new Room("Treasury", "Valubles! We should steal these...");
+    Room *throne_room = new Room("Throne Room", "An intense glare pierces through the room... \nWho must be soverign over this dungeon?");
 
     // TODO: Add rooms to world
     addRoom(entrance);
@@ -188,7 +188,7 @@ void Game::connectRooms(const std::string &room1_name, const std::string &direct
 void Game::run()
 {
     // TODO: Implement Game Loop
-    std::cout << "=== Welcome to the Dungeon Crawler RPG! ===" << std::endl;
+    std::cout << "===== WELCOME TO DUNGEON CRAWLER! ======" << std::endl;
     std::cout << std::endl;
 
     std::string player_name;
@@ -212,15 +212,16 @@ void Game::run()
         {
             std::cout << std::endl;
             std::cout << "===== You Win! =====" << std::endl;
-            std::cout << player->getName() << " has slain the soverign dragon, usurping the dungeon's rule for themself!" << std::endl;
+            std::cout << player->getName() << " has slain the soverign, usurping the dungeon's throne!" << std::endl;
             game_over = true;
         }
     }
     if (!player->isAlive())
     {
         std::cout << std::endl;
-        std::cout << "===== " << player->getName() << " has been slain! =====" << std::endl;
+        std::cout << "=========== " << player->getName() << " has been slain! ========" << std::endl;
         std::cout << "The ruler of the dungeon continues their reign of terror. Game Over." << std::endl;
+        std::cout << "========================================" << std::endl;
     }
 }
 
@@ -265,9 +266,16 @@ void Game::processCommand(const std::string &command)
     {
         attack();
     }
-    else if (verb == "pickup" || verb == "get" || verb == "take")
+    else if (verb == "pickup" || verb == "get" || verb == "take" || verb == "pick")
     {
-        pickupItem(object);
+        if (verb == "pick")
+        {
+            if (object.substr(0, 3) == "up ")
+            {
+                object = object.substr(3);
+            }
+            pickupItem(object);
+        }
     }
     else if (verb == "inventory" || verb == "i")
     {
@@ -313,12 +321,13 @@ void Game::processCommand(const std::string &command)
 void Game::move(const std::string &direction)
 {
     // TODO: Move to adjacent room
+    Room *next_room = current_room->getExit(direction);
     if (current_room->hasMonster())
     {
-        std::cout << "A " << current_room->getMonster()->getName() << " blocks the path." << std::endl;
+        std::cout << "The " << current_room->getMonster()->getName() << " blocks your path " << direction << ".\nYou must defeat it first."
+                  << std::endl;
     }
-    Room *next_room = current_room->getExit(direction);
-    if (next_room)
+    else if (next_room)
     {
         current_room = next_room;
         current_room->display();
@@ -326,7 +335,8 @@ void Game::move(const std::string &direction)
     }
     else
     {
-        std::cout << "You can't go that way!" << std::endl;
+        std::cout << "You can't go that way!"
+                  << std::endl;
     }
 }
 
@@ -386,12 +396,14 @@ void Game::attack()
 //     * Player takes damage
 // - Print "=== COMBAT ENDS ==="
 //
-void Game::combat(Monster *monster)
+void Game::combat(Monster *monster) // stats, inventory, guard, skills
 {
     // TODO: Implement turn-based combat
-    std::cout << "=== COMBAT BEGINS ===" << std::endl;
+    std::cout << "============ COMBAT BEGINS =============" << std::endl;
     while (player->isAlive() && monster->isAlive())
     {
+        int player_turn = 1;
+        std::cout << "What should " << player->getName() << " do?" << std::endl;
         std::cout << "> ";
         std::string input;
         std::getline(std::cin, input);
@@ -400,10 +412,10 @@ void Game::combat(Monster *monster)
         if (input == "attack")
         {
             monster->takeDamage(player->calculateDamage());
-            std::cout << player->getName() << " dealt " << player->calculateDamage() << " damage." << std::endl;
+            std::cout << std::endl;
             if (!monster->isAlive())
             {
-                std::cout << "The " << monster->getName() << "has been defeated." << std::endl;
+                std::cout << "The " << monster->getName() << " has been defeated, dropping some gold and loot!." << std::endl;
                 player->gainExperience(monster->getExperienceReward());
                 player->addGold(monster->getGoldReward());
                 std::vector<Item *> loot = monster->dropLoot();
@@ -415,30 +427,35 @@ void Game::combat(Monster *monster)
                 current_room->clearMonster();
                 break;
             }
+            player_turn--;
         }
         else if (input.substr(0, 3) == "use")
-        { //!!!!!!
+        {
             std::string item_name = input.substr(4);
             player->useItem(item_name);
+            player_turn--;
         }
         else if (input == "flee")
         {
             std::cout << player->getName() << " runs away." << std::endl;
+            player_turn--;
             break;
         }
         else
         {
-            std::cout << player->getName() << " has no clue what you want them to do." << std::endl;
+            std::cout << player->getName() << " has no clue what you want them to do.\n"
+                      << std::endl;
         }
 
-        if (monster->isAlive())
+        if (monster->isAlive() && player_turn == 0)
         {
+            std::cout << "The " << monster->getName() << " gets ready to move..." << std::endl;
             std::cout << monster->getAttackMessage() << std::endl;
             player->takeDamage(monster->calculateDamage());
-            std::cout << player->getName() << " loses " << monster->calculateDamage() << " HP." << std::endl;
+            std::cout << std::endl;
         }
     }
-    std::cout << "=== COMBAT ENDS ===" << std::endl;
+    std::cout << "============= COMBAT ENDS ==============" << std::endl;
 }
 
 // TODO: Implement pickupItem
@@ -457,7 +474,6 @@ void Game::pickupItem(const std::string &item_name)
     {
         player->addItem(item);
         current_room->removeItem(item_name);
-        std::cout << player->getName() << " picked up " << item->getName() << std::endl;
     }
     else
     {
@@ -504,10 +520,12 @@ void Game::equip(const std::string &item_name)
     if (item->getType() == "Weapon")
     {
         player->equipWeapon(item_name);
+        std::cout << player->getName() << " has equipped " << item->getName() << "." << std::endl;
     }
     else if (item->getType() == "Armor")
     {
         player->equipArmor(item_name);
+        std::cout << player->getName() << " has equipped " << item->getName() << "." << std::endl;
     }
     else
     {
@@ -535,7 +553,7 @@ void Game::help()
 {
     // TODO: Display help message
     std::cout << std::endl;
-    std::cout << "===== Commands =====" << std::endl;
+    std::cout << "============== Commands ===============" << std::endl;
     std::cout << "go <direction> - Move" << std::endl;
     std::cout << "look - Look around" << std::endl;
     std::cout << "attack - Attack monster" << std::endl;
@@ -546,5 +564,5 @@ void Game::help()
     std::cout << "stats - Show player stats" << std::endl;
     std::cout << "help - Show this help" << std::endl;
     std::cout << "quit - Exit game" << std::endl;
-    std::cout << "=============================" << std::endl;
+    std::cout << "========================================" << std::endl;
 }
